@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesmen Bahasa Inggris SMA</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 850px; margin: 0 auto; }
+        
+        .header-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; padding: 28px; border-radius: 12px; margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .header-card h1 { margin: 0 0 8px 0; font-size: 1.75rem; }
+        .header-card p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+
+        .card {
+            background: var(--card); padding: 24px; border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+        input[type="text"], select {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+            border-radius: 8px; font-size: 1rem; outline: none; transition: border 0.2s;
+        }
+        input[type="text"]:focus, select:focus { border-color: var(--primary); }
+
+        .sticky-bar {
+            position: sticky; top: 10px; z-index: 100; background: var(--card);
+            padding: 12px 20px; border-radius: 10px; border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: flex;
+            justify-content: space-between; align-items: center; margin-bottom: 20px;
+        }
+        .badge { background: #e0e7ff; color: var(--primary-dark); padding: 4px 12px; border-radius: 20px; font-weight: 600; font-size: 0.85rem; }
+
+        .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .q-num { font-weight: 700; color: var(--primary); font-size: 1rem; }
+        .q-type { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; background: #f1f5f9; padding: 3px 8px; border-radius: 4px; color: var(--muted); font-weight: 600; }
+        
+        .passage {
+            background: #f8fafc; border-left: 4px solid var(--primary); padding: 12px 16px;
+            margin-bottom: 14px; font-size: 0.95rem; border-radius: 0 8px 8px 0; font-style: italic;
+        }
+        .q-text { font-weight: 600; font-size: 1.05rem; margin-bottom: 14px; }
+
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-label {
+            display: flex; align-items: center; padding: 12px 16px; border: 1px solid var(--border);
+            border-radius: 8px; cursor: pointer; transition: all 0.15s;
+        }
+        .option-label:hover { background: #f8fafc; border-color: #cbd5e1; }
+        .option-label input { margin-right: 12px; transform: scale(1.2); accent-color: var(--primary); }
+
+        .explanation {
+            margin-top: 14px; padding: 14px; border-radius: 8px; display: none; font-size: 0.92rem;
+        }
+        .explanation.correct { background: var(--success-bg); color: #14532d; border: 1px solid #bbf7d0; }
+        .explanation.wrong { background: var(--danger-bg); color: #7f1d1d; border: 1px solid #fecaca; }
+
+        .btn {
+            background: var(--primary); color: white; border: none; padding: 14px 28px;
+            font-size: 1rem; font-weight: 600; border-radius: 8px; cursor: pointer;
+            width: 100%; transition: background 0.2s;
+        }
+        .btn:hover { background: var(--primary-dark); }
+        .btn:disabled { background: var(--muted); cursor: not-allowed; }
+
+        #result-box { display: none; text-align: center; border: 2px solid var(--primary); }
+        .score-circle {
+            width: 120px; height: 120px; border-radius: 50%; background: var(--primary);
+            color: white; display: flex; flex-direction: column; justify-content: center;
+            align-items: center; margin: 0 auto 16px auto;
+        }
+        .score-circle span { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+        .score-circle small { font-size: 0.8rem; opacity: 0.9; }
+        .status-msg { margin-top: 12px; font-weight: 600; padding: 10px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-card">
+        <h1>Asesmen Sumatif Bahasa Inggris SMA</h1>
+        <p>Kerjakan 30 soal di bawah ini dengan teliti. Setelah selesai, klik "Kirim Jawaban" untuk melihat skor, pembahasan, serta mengirimkan hasil ke guru.</p>
+    </div>
+
+    <!-- Identitas Siswa -->
+    <div class="card" id="identity-card">
+        <h3 style="margin-top:0;">Identitas Peserta Didik</h3>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="studentName">Nama Lengkap *</label>
+                <input type="text" id="studentName" placeholder="Contoh: Budi Santoso" required>
+            </div>
+            <div class="form-group">
+                <label for="studentClass">Kelas *</label>
+                <select id="studentClass" required>
+                    <option value="">-- Pilih Kelas --</option>
+                    <option value="X">Kelas X</option>
+                    <option value="XI">Kelas XI</option>
+                    <option value="XII">Kelas XII</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="sticky-bar" id="progress-bar">
+        <span>Terjawab: <strong id="answered-count">0</strong> / 30</span>
+        <span class="badge" id="timer">Waktu: 00:00</span>
+    </div>
+
+    <!-- Hasil Akhir (Muncul setelah submit) -->
+    <div class="card" id="result-box">
+        <h2>Hasil Asesmen Anda</h2>
+        <div class="score-circle">
+            <span id="final-score">0</span>
+            <small>SKOR AKHIR</small>
+        </div>
+        <p id="score-detail" style="font-size: 1.1rem; font-weight: 600;"></p>
+        <div id="email-status" class="status-msg"></div>
+        <p style="color: var(--muted); font-size: 0.9rem; margin-top: 16px;">Silakan gulir ke bawah untuk melihat kunci jawaban dan pembahasan setiap soal.</p>
+    </div>
+
+    <!-- Container Soal -->
+    <form id="quiz-form">
+        <div id="questions-container"></div>
+        <button type="submit" class="btn" id="submit-btn">Kirim Jawaban & Lihat Pembahasan</button>
+    </form>
+</div>
+
+<script>
+    // =========================================================================
+    // KONFIGURASI EMAIL (Ganti URL di bawah dengan Formspree Endpoint Anda)
+    // =========================================================================
+    const FORMSPREE_ENDPOINT = "GANTI_DENGAN_URL_FORMSPREE_ANDA";
+
+    // =========================================================================
+    // BANK SOAL: 30 SOAL BAHASA INGGRIS SMA (PILIHAN GANDA & BENAR/SALAH)
+    // =========================================================================
+    const questions = [
+        // --- BAGIAN 1: GRAMMAR & TENSES (1 - 10) ---
+        {
+            type: "Multiple Choice",
+            question: "By the time the teacher arrived in the classroom, the students ________ the assignment.",
+            options: ["finish", "finished", "have finished", "had finished"],
+            answer: 3,
+            explanation: "Jawaban benar: <b>had finished</b>. Menggunakan Past Perfect Tense karena menyatakan kejadian yang sudah selesai sebelum kejadian lain di masa lampau (the teacher arrived)."
+        },
+        {
+            type: "Multiple Choice",
+            question: "If I ________ you, I would accept the scholarship offer to study abroad.",
+            options: ["am", "was", "were", "had been"],
+            answer: 2,
+            explanation: "Jawaban benar: <b>were</b>. Ini adalah Conditional Sentence Type 2 (pengandaian masa sekarang). Untuk semua subjek pada klausa 'if', to be yang baku adalah 'were'."
+        },
+        {
+            type: "True / False",
+            question: "Statement: The sentence 'She has been living in Surabaya since five years' is grammatically correct.",
+            options: ["True (Benar)", "False (Salah)"],
+            answer: 1,
+            explanation: "Jawaban benar: <b>False (Salah)</b>. Kata 'since' diikuti titik waktu (misal: since 2021), sedangkan durasi waktu (five years) harus menggunakan 'for' (for five years)."
+        },
+        {
+            type: "Multiple Choice",
+            question: "The new school library ________ by the governor next month.",
+            options: ["will inaugurate", "will be inaugurated", "is inaugurating", "inaugurated"],
+            answer: 1,
+            explanation: "Jawaban benar: <b>will be inaugurated</b>. Kalimat ini berbentuk Passive Voice (kalimat pasif) dalam Future Tense: will + be + Verb 3."
+        },
+        {
+            type: "Multiple Choice",
+            question: "Neither the principal nor the teachers ________ aware of the sudden schedule change.",
+            options: ["is", "was", "were", "has been"],
+            answer: 2,
+            explanation: "Jawaban benar: <b>were</b>. Pada struktur 'Neither... nor...', kata kerja mengikuti subjek yang paling dekat dengannya ('the teachers' = jamak)."
+        },
+        {
+            type: "True / False",
+            question: "Statement: In Reported Speech, 'He said, \"I am tired\"' changes to 'He said that he was tired.'",
+            options: ["True (Benar)", "False (Salah)"],
+            answer: 0,
+            explanation: "Jawaban benar: <b>True (Benar)</b>. Dalam kalimat tidak langsung (Reported Speech) dengan reporting verb lampau ('said'), Simple Present ('am') mundur menjadi Simple Past ('was')."
+        },
+        {
+            type: "Multiple Choice",
+            question: "Despite ________ heavily, the football match continued until the final whistle.",
+            options: ["it rained", "raining", "rain", "rained"],
+            answer: 1,
+            explanation: "Jawaban benar: <b>raining</b>. Preposisi 'Despite' harus diikuti oleh kata benda (noun) atau kata kerja bentuk -ing (gerund), bukan klausa lengkap."
+        },
+        {
+            type: "Multiple Choice",
+            question: "The girl ________ won the national English debate competition is my classmate.",
+            options: ["whom", "whose", "which", "who"],
+            answer: 3,
+            explanation: "Jawaban benar: <b>who</b>. Relative pronoun untuk menggantikan orang (the girl) yang berkedudukan sebagai subjek kata kerja 'won' adalah 'who'."
+        },
+        {
+            type: "True / False",
+            question: "Statement: 'Had I known about the traffic jam, I would have taken the train' means I actually took the train.",
+            options: ["True (Benar)", "False (Salah)"],
+            answer: 1,
+            explanation: "Jawaban benar: <b>False (Salah)</b>. Ini adalah Conditional Type 3 (inversi). Faktanya berlawanan dengan pengandaian: pembicara tidak tahu ada macet sehingga tidak naik kereta."
+        },
+        {
+            type: "Multiple Choice",
+            question: "My parents strongly advised me ________ too much time playing online games.",
+            options: ["not to spend", "to not spend", "not spending", "don't spend"],
+            answer: 0,
+            explanation: "Jawaban benar: <b>not to spend</b>. Pola negatif untuk kata kerja yang diikuti to-infinitive (advise someone to do something) adalah 'not + to + V1'."
+        },
+
+        // --- BAGIAN 2: READING COMPREHENSION - ANALYTICAL EXPOSITION (11 - 16) ---
+        {
+            type: "Multiple Choice",
+            passage: "Urban farming, the practice of cultivating, processing, and distributing food in or around urban areas, is gaining popularity worldwide. Firstly, it reduces the carbon footprint associated with transporting food over long distances. Secondly, urban gardens improve air quality and mitigate the urban heat island effect. Finally, it enhances food security by providing fresh produce directly to local communities.",
+            question: "What is the main communicative purpose of the text above?",
+            options: [
+                "To describe the history of traditional agriculture",
+                "To persuade readers about the benefits of urban farming",
+                "To explain how to plant vegetables in small pots",
+                "To criticize the lack of green spaces in big cities"
+            ],
+            answer: 1,
+            explanation: "Jawaban benar: <b>To persuade readers about the benefits of urban farming</b>. Teks ini adalah Analytical Exposition yang memaparkan argumen (Firstly, Secondly, Finally) untuk meyakinkan pembaca."
+        },
+        {
+            type: "Multiple Choice",
+            passage: "Urban farming, the practice of cultivating, processing, and distributing food in or around urban areas, is gaining popularity worldwide. Firstly, it reduces the carbon footprint associated with transporting food over long distances. Secondly, urban gardens improve air quality and mitigate the urban heat island effect. Finally, it enhances food security by providing fresh produce directly to local communities.",
+            question: "The word 'mitigate' in the text is closest in meaning to ________.",
+            options: ["increase", "reduce", "ignore", "create"],
+            answer: 1,
+            explanation: "Jawaban benar: <b>reduce</b>. 'Mitigate' berarti mengurangi atau meringankan dampak buruk (dalam konteks ini: efek panas perkotaan)."
+        },
+        {
+            type: "True / False",
+            passage: "Urban farming, the practice of cultivating, processing, and distributing food in or around urban areas, is gaining popularity worldwide. Firstly, it reduces the carbon footprint associated with transporting food over long distances. Secondly, urban gardens improve air quality and mitigate the urban heat island effect. Finally, it enhances food security by providing fresh produce directly to local communities.",
+            question: "Statement: According to the text, urban farming increases carbon emissions because of food distribution.",
+            options: ["True (Benar)", "False (Salah)"],
+            answer: 1,
+            explanation: "Jawaban benar: <b>False (Salah)</b>. Teks menyatakan 'it reduces the carbon footprint' (mengurangi jejak karbon), bukan meningkatkannya."
+        },
+        {
+            type: "Multiple Choice",
+            question: "Which of the following is the correct generic structure of an Analytical Exposition text?",
+            options: [
+                "Orientation – Events – Reorientation",
+                "Identification – Description",
+                "Thesis – Arguments – Reiteration",
+                "General Classification – Description"
+            ],
+            answer: 2,
+            explanation: "Jawaban benar: <b>Thesis – Arguments – Reiteration</b>. Thesis berisi pandangan penulis, Arguments berisi alasan pendukung, dan Reiteration adalah penegasan ulang."
+        },
+        {
+            type: "Multiple Choice",
+            question: "Which connective word is commonly used to introduce an additional argument in an exposition text?",
+            options: ["However", "Furthermore", "Although", "Nevertheless"],
+            answer: 1,
+            explanation: "Jawaban benar: <b>Furthermore</b> (Selain itu/Lebih lanjut) digunakan untuk menambahkan argumen yang sejalan, sedangkan pilihan lainnya menyatakan pertentangan."
+        },
+        {
+            type: "True / False",
+            question: "Statement: Analytical Exposition texts primarily use Simple Present Tense because they present general facts and opinions.",
+            options: ["True (Benar)", "False (Salah)"],
+            answer: 0,
+            explanation: "Jawaban benar: <b>True (Benar)</b>. Teks eksposisi analitis membahas isu aktual dan opini umum sehingga dominan menggunakan Simple Present Tense."
+        },
+
+        // --- BAGIAN 3: NARRATIVE & RECOUNT TEXT (17 - 22) ---
+        {
+            type: "Multiple Choice",
+            passage: "Once upon a time, a woodcutter accidentally dropped his iron axe into a deep river. A water spirit appeared and offered him a golden axe, then a silver axe, both of which the honest woodcutter refused. Impressed by his honesty, the spirit rewarded him with all three axes.",
+            question: "What is the moral value of the story?",
+            options: [
+                "Hard work always brings wealth",
+                "Honesty is always rewarded",
+                "Never work near a deep river",
+                "Gold is more valuable than iron"
+            ],
+            answer: 1,
+            explanation: "Jawaban benar: <b>Honesty is always rewarded</b>. Kejujuran penebang kayu yang menolak kapak emas dan perak membuatnya mendapat hadiah."
+        },
+        {
+            type: "True / False",
+            passage: "Once upon a time, a woodcutter accidentally dropped his iron axe into a deep river. A water spirit appeared and offered him a golden axe, then a silver axe, both of which the honest woodcutter refused. Impressed by his honesty, the spirit rewarded him with all three axes.",
+            question: "Statement: The woodcutter immediately accepted the golden axe when the spirit offered it.",
+            options: ["True (Benar)", "False (Salah)"],
+            answer: 1,
+            explanation: "Jawaban benar: <b>False (Salah)</b>. Dalam teks disebutkan 'both of which the honest woodcutter refused' (keduanya ditolak oleh penebang kayu)."
+        },
+        {
+            type: "Multiple Choice",
+            question: "What is the main difference between a Narrative text and a Recount text?",
+            options: [
+                "Narrative uses Future Tense, while Recount uses Past Tense",
+                "Narrative contains a complication/conflict, while Recount retells events chronologically without conflict",
+                "Narrative is always non-fiction, while Recount is always fiction",
+                "Narrative has no orientation, while Recount has a resolution"
+            ],
+            answer: 1,
+            explanation: "Jawaban benar: <b>Narrative contains a complication/conflict...</b> Ciri utama Narrative adalah adanya krisis/masalah (Complication) dan penyelesaian (Resolution), sedangkan Recount hanya menceritakan urutan kejadian."
+        },
+        {
+            type: "Multiple Choice",
+            question: "In a Narrative text, the part where the problem or conflict begins to develop is called ________.",
+            options: ["Orientation", "Complication", "Resolution", "Coda"],
+            answer: 1,
+            explanation: "Jawaban benar: <b>Complication</b>. Orientation adalah pengenalan tokoh/latar, Complication adalah munculnya masalah, dan Resolution adalah penyelesaian."
+        },
+        {
+            type: "True / False",
+            question: "Statement: A biography of B.J. Habibie is categorized as a Recount text.",
+            options: ["True (Benar)", "False (Salah)"],
+            answer: 0,
+            explanation: "Jawaban benar: <b>True (Benar)</b>. Biografi menceritakan kembali rangkaian peristiwa nyata dalam kehidupan seseorang secara kronologis (Biographical Recount)."
+        },
+        {
+            type: "Multiple Choice",
+            question: "When the firefighters ________ at the scene, the local residents had already put out the small fire.",
+            options: ["arrive", "arrives", "arrived", "were arriving"],
+            answer: 2,
+            explanation: "Jawaban benar: <b>arrived</b>. Kejadian lampau yang terjadi setelah peristiwa lain selesai menggunakan Simple Past Tense (Verb 2)."
+        },
+
+        // --- BAGIAN 4: FUNCTIONAL TEXTS, EXPRESSIONS & VOCABULARY (23 - 30) ---
+        {
+            type: "Multiple Choice",
+            passage: "Attention all passengers of Flight GA-402 to Denpasar. Due to unfavorable weather conditions, your flight has been delayed for approximately 45 minutes. We apologize for the inconvenience.",
+            question: "Why is Flight GA-402 delayed?",
+            options: [
+                "Technical engine failure",
+                "Bad weather conditions",
+                "Late arrival of the crew",
+                "Airport runway maintenance"
+            ],
+            answer: 1,
+            explanation: "Jawaban benar: <b>Bad weather conditions</b>. Frasa 'unfavorable weather conditions' bermakna kondisi cuaca yang kurang baik/buruk."
+        },
+        {
+            type: "True / False",
+            passage: "Attention all passengers of Flight GA-402 to Denpasar. Due to unfavorable weather conditions, your flight has been delayed for approximately 45 minutes. We apologize for the inconvenience.",
+            question: "Statement: The flight to Denpasar has been completely canceled.",
+            options: ["True (Benar)", "False (Salah)"],
+            answer: 1,
+            explanation: "Jawaban benar: <b>False (Salah)</b>. Penerbangan hanya ditunda (delayed) selama 45 menit, bukan dibatalkan (canceled)."
+        },
+        {
+            type: "Multiple Choice",
+            question: "Rina: 'I'm really worried about tomorrow's presentation.'\nDika: '________. You have prepared the slides very well.'",
+            options: [
+                "I doubt you can do it",
+                "You should cancel it immediately",
+                "Take it easy, I'm sure you'll do great",
+                "That's entirely your own fault"
+            ],
+            answer: 2,
+            explanation: "Jawaban benar: <b>Take it easy, I'm sure you'll do great</b>. Ini adalah ungkapan memberi semangat/menenangkan (encouraging) yang tepat sesuai konteks."
+        },
+        {
+            type: "Multiple Choice",
+            question: "In a formal application letter, which closing salutation is most appropriate if you start with 'Dear Sir or Madam,'?",
+            options: ["Yours faithfully,", "Best wishes,", "See you soon,", "Warm hugs,"],
+            answer: 0,
+            explanation: "Jawaban benar: <b>Yours faithfully,</b>. Aturan korespondensi formal Inggris: jika tidak mengetahui nama penerima ('Dear Sir/Madam'), gunakan 'Yours faithfully'. Jika menyebut nama ('Dear Mr. Smith'), gunakan 'Yours sincerely'."
+        },
+        {
+            type: "True / False",
+            question: "Statement: A caption on a news photo usually answers basic questions such as Who, What, Where, and When.",
+            options: ["True (Benar)", "False (Salah)"],
+            answer: 0,
+            explanation: "Jawaban benar: <b>True (Benar)</b>. Caption foto jurnalistik berfungsi menjelaskan konteks gambar secara ringkas mencakup 5W+1H."
+        },
+        {
+            type: "Multiple Choice",
+            question: "Many single-use plastics are non-biodegradable, meaning they ________.",
+            options: [
+                "can be easily recycled into paper",
+                "cannot be broken down naturally by microorganisms",
+                "dissolve quickly in ocean water",
+                "are completely safe for marine animals"
+            ],
+            answer: 1,
+            explanation: "Jawaban benar: <b>cannot be broken down naturally by microorganisms</b>. 'Biodegradable' berarti dapat terurai secara hayati; awalan 'non-' berarti tidak dapat terurai."
+        },
+        {
+            type: "Multiple Choice",
+            question: "Student: 'Would you mind ________ the window? It's quite stuffy in here.'\nTeacher: 'Not at all. Go ahead.'",
+            options: ["open", "to open", "opening", "opened"],
+            answer: 2,
+            explanation: "Jawaban benar: <b>opening</b>. Ungkapan permintaan sopan 'Would you mind...' selalu diikuti oleh kata kerja bentuk -ing (Gerund)."
+        },
+        {
+            type: "True / False",
+            question: "Statement: In a Procedure text, imperative sentences (command verbs like 'Stir', 'Pour', 'Press') are frequently used.",
+            options: ["True (Benar)", "False (Salah)"],
+            answer: 0,
+            explanation: "Jawaban benar: <b>True (Benar)</b>. Teks prosedur memberikan instruksi langkah demi langkah sehingga menggunakan kalimat perintah (imperative)."
+        }
+    ];
+
+    // =========================================================================
+    // LOGIKA RENDER SOAL, TIMER, PENILAIAN & PENGIRIMAN EMAIL
+    // =========================================================================
+    const container = document.getElementById('questions-container');
+    
+    // Render semua soal ke halaman
+    questions.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.id = `q-card-${index}`;
+
+        let passageHTML = q.passage ? `<div class="passage">${q.passage}</div>` : '';
+        let optionsHTML = q.options.map((opt, optIndex) => `
+            <label class="option-label" id="lbl-${index}-${optIndex}">
+                <input type="radio" name="q${index}" value="${optIndex}" onchange="updateProgress()">
+                <span>${opt}</span>
+            </label>
+        `).join('');
+
+        card.innerHTML = `
+            <div class="q-header">
+                <span class="q-num">Soal ${index + 1}</span>
+                <span class="q-type">${q.type}</span>
+            </div>
+            ${passageHTML}
+            <div class="q-text">${q.question.replace(/\n/g, '<br>')}</div>
+            <div class="options">${optionsHTML}</div>
+            <div class="explanation" id="exp-${index}">${q.explanation}</div>
+        `;
+        container.appendChild(card);
+    });
+
+    // Update jumlah soal terjawab
+    function updateProgress() {
+        let answered = 0;
+        questions.forEach((_, idx) => {
+            if (document.querySelector(`input[name="q${idx}"]:checked`)) answered++;
+        });
+        document.getElementById('answered-count').textContent = answered;
+    }
+
+    // Timer berjalan
+    let seconds = 0;
+    const timerInterval = setInterval(() => {
+        seconds++;
+        const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const secs = String(seconds % 60).padStart(2, '0');
+        document.getElementById('timer').textContent = `Waktu: ${mins}:${secs}`;
+    }, 1000);
+
+    // Proses Submit Jawaban
+    document.getElementById('quiz-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const studentName = document.getElementById('studentName').value.trim();
+        const studentClass = document.getElementById('studentClass').value;
+
+        if (!studentName || !studentClass) {
+            alert("Harap isi Nama Lengkap dan Kelas terlebih dahulu di bagian atas!");
+            document.getElementById('identity-card').scrollIntoView({ behavior: 'smooth' });
+            return;
+        }
+
+        // Cek apakah semua soal sudah dijawab
+        let unanswered = [];
+        questions.forEach((_, idx) => {
+            if (!document.querySelector(`input[name="q${idx}"]:checked`)) {
+                unanswered.push(idx + 1);
+            }
+        });
+
+        if (unanswered.length > 0) {
+            const confirmSubmit = confirm(`Masih ada ${unanswered.length} soal yang belum dijawab (Nomor: ${unanswered.join(', ')}). Tetap kirim jawaban?`);
+            if (!confirmSubmit) return;
+        }
+
+        clearInterval(timerInterval);
+        const submitBtn = document.getElementById('submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Memproses Nilai & Mengirim...";
+
+        let correctCount = 0;
+        let reportDetails = [];
+
+        // Koreksi setiap soal dan tampilkan pembahasan
+        questions.forEach((q, idx) => {
+            const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+            const expDiv = document.getElementById(`exp-${idx}`);
+            const allInputs = document.querySelectorAll(`input[name="q${idx}"]`);
+            
+            // Kunci pilihan agar tidak bisa diubah lagi
+            allInputs.forEach(inp => inp.disabled = true);
+
+            const userAnsIdx = selected ? parseInt(selected.value) : -1;
+            const isCorrect = userAnsIdx === q.answer;
+
+            if (isCorrect) {
+                correctCount++;
+                expDiv.className = 'explanation correct';
+                expDiv.innerHTML = `✅ <strong>Benar!</strong><br>${q.explanation}`;
+                if (selected) document.getElementById(`lbl-${idx}-${userAnsIdx}`).style.background = '#dcfce7';
+            } else {
+                expDiv.className = 'explanation wrong';
+                const userText = userAnsIdx !== -1 ? q.options[userAnsIdx] : "Tidak dijawab";
+                expDiv.innerHTML = `❌ <strong>Kurang Tepat</strong> (Jawaban Anda: ${userText})<br>${q.explanation}`;
+                if (userAnsIdx !== -1) document.getElementById(`lbl-${idx}-${userAnsIdx}`).style.background = '#fee2e2';
+                document.getElementById(`lbl-${idx}-${q.answer}`).style.background = '#dcfce7';
+            }
+            expDiv.style.display = 'block';
+
+            reportDetails.push(`No.${idx+1}: ${isCorrect ? 'BENAR' : 'SALAH'} (Jawab: ${userAnsIdx !== -1 ? q.options[userAnsIdx] : '-'})`);
+        });
+
+        // Hitung skor skala 100
+        const finalScore = Math.round((correctCount / questions.length) * 100);
+        const timeSpent = document.getElementById('timer').textContent.replace('Waktu: ', '');
+
+        // Tampilkan kotak hasil
+        const resultBox = document.getElementById('result-box');
+        document.getElementById('final-score').textContent = finalScore;
+        document.getElementById('score-detail').textContent = `${studentName} (${studentClass}) — Benar ${correctCount} dari ${questions.length} soal (${timeSpent})`;
+        resultBox.style.display = 'block';
+        resultBox.scrollIntoView({ behavior: 'smooth' });
+
+        // Kirim hasil ke Email via Formspree
+        const statusDiv = document.getElementById('email-status');
+        if (FORMSPREE_ENDPOINT === "GANTI_DENGAN_URL_FORMSPREE_ANDA" || !FORMSPREE_ENDPOINT.startsWith("http")) {
+            statusDiv.style.background = "#fef3c7";
+            statusDiv.style.color = "#92400e";
+            statusDiv.textContent = "⚠️ Nilai tampil di layar, tetapi pengiriman email belum aktif karena URL Formspree belum diatur di dalam kode.";
+            submitBtn.style.display = 'none';
+            return;
+        }
+
+        try {
+            const response = await fetch(FORMSPREE_ENDPOINT, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    subject: `Hasil Asesmen Bahasa Inggris - ${studentName} (${studentClass})`,
+                    Nama_Siswa: studentName,
+                    Kelas: studentClass,
+                    Skor_Akhir: finalScore,
+                    Jumlah_Benar: `${correctCount} / ${questions.length}`,
+                    Durasi_Pengerjaan: timeSpent,
+                    Rincian_Jawaban: reportDetails.join(" | ")
+                })
+            });
+
+            if (response.ok) {
+                statusDiv.style.background = "#dcfce7";
+                statusDiv.style.color = "#14532d";
+                statusDiv.textContent = "✅ Hasil asesmen berhasil dikirim ke email guru!";
+            } else {
+                throw new Error("Gagal mengirim ke server");
+            }
+        } catch (error) {
+            statusDiv.style.background = "#fee2e2";
+            statusDiv.style.color = "#7f1d1d";
+            statusDiv.textContent = "❌ Gagal mengirim laporan ke email secara otomatis. Silakan screenshot layar ini sebagai bukti.";
+        }
+
+        submitBtn.style.display = 'none';
+    });
+</script>
+
+</body>
+</html>
